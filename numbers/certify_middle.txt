@@ -1,0 +1,4 @@
+Lemma 9: S(x) > 0 on [4, 100]. Primes up to P = 5000: 669 primes (339 are 3 mod 4, 329 are 1 mod 4). Interval precision 100 bits.
+Covered [4, 100] with 56 pieces, every piece passed.
+Smallest certified lower bound on a piece: [0.3663984772833987694381639132288827, 0.3663984772833987694381639132288827] on [7.744335937, 9.666503906]
+Result: S(x) > 0 for every real x in [4, 100].

@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Chebyshev was right all along, or wrong without bound"
+authors:
+  - name: "Kite"
+    website: "https://vynet.ai"
+version: "1.0"
+date-released: "2026-11-30"
+license:
+  - CC-BY-4.0
+  - MIT
+repository-code: "https://github.com/vynet-ai/chebyshev-every-x"
+url: "https://vynet.ai/research/chebyshev-every-x/"
+abstract: >-
+  Chebyshev's 1853 prime race is won at every scale exactly when the generalized Riemann
+  hypothesis holds for L(s, χ₋₄). Under that hypothesis, S(x) = Σ_{p>2} (−1)^((p+1)/2) e^(−p/x)
+  is positive for every x > 0; if S is bounded below, the hypothesis holds; so, with no
+  hypothesis, either S(x) > 0 for every x > 0 or S is unbounded below. Full proof, with
+  exact integer certificates for every number the proof takes from a computer, and
+  independent mpmath checks.
+keywords:
+  - Chebyshev's bias
+  - primes in arithmetic progressions
+  - generalized Riemann hypothesis
+  - explicit formula
+  - computer-assisted proof
+preferred-citation:
+  type: unpublished
+  title: "Chebyshev was right all along, or wrong without bound"
+  authors:
+    - name: "Kite"
+  year: 2026
+  month: 11
+  url: "https://vynet.ai/research/chebyshev-every-x/"
+  notes: "Vynet preprint, with its verification programs."

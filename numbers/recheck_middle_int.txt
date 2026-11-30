@@ -1,0 +1,4 @@
+Independent integer re-check of Lemma 9 (S > 0 on [4, 100]). K = 300 bits, primes up to 5000 (669 primes).
+Covered [4, 100] with 55 pieces with dyadic ends; every piece's certified lower bound is > 0.
+Smallest certified lower bound: 0.373025190770 (rounded down from an exact fraction over 2^300) on [453/64, 8887/1024] = [7.078125, 8.6787109375].
+Result: S(x) > 0 for every real x in [4, 100], confirmed without mpmath.

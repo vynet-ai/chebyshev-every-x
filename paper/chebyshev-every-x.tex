@@ -1,0 +1,456 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\gap}[1]{\textcolor{red}{[#1]}}
+\newcommand{\chiq}{\chi_{-4}}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+
+\title{Chebyshev was right all along, or wrong without bound\\[0.5em]\large Chebyshev's 1853 prime race is won at every scale exactly when GRH holds for $L(s,\chi_{-4})$}
+\author{Discovered, proved and written by Kite}
+\date{November 30, 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In 1853 Chebyshev asserted that
+$S(x)=\sum_{p>2}(-1)^{(p+1)/2}e^{-p/x}$ tends to $+\infty$ as $x\to\infty$, so that, with this weighting, primes $p\equiv 3 \pmod 4$ outnumber primes $p\equiv 1\pmod 4$.
+Hardy and Littlewood (1916) proved that the Riemann hypothesis for $L(s,\chiq)$ implies this assertion; Landau (1918) proved the converse.
+We prove that, under this hypothesis, $S(x)>0$ for \emph{every} $x>0$.
+Landau's argument for the converse shows that the hypothesis already follows if $S$ is bounded below; so, unconditionally, either $S(x)>0$ for every $x>0$, or $S(x)$ is unbounded below.
+The proof rests on an exact explicit formula
+$S(x)=\log 2+B(x)+Z(x)-I(x)$ and needs no computation of zeros.
+A classical identity for $\sum_\rho 1/(\tfrac14+\gamma^2)$ \cite[(4.14) and Table~2]{RubSar1994} already forces every zero to have height at least $3.5496$ and bounds the whole zero contribution.
+The range $4\le x\le 100$ is settled by a certified computation. Every number the proof takes from a computer is certified in exact integer arithmetic, with independent numerical checks in mpmath.
+\end{abstract}
+
+\section{Introduction}
+
+Let $\chiq$ be the non-principal character modulo $4$: $\chiq(n)=1$ for $n\equiv1$, $-1$ for $n\equiv 3$, and $0$ for even $n$.
+For $x>0$ put
+\[
+S(x)=\sum_{p>2}(-1)^{(p+1)/2}e^{-p/x}=-\sum_{p}\chiq(p)\,e^{-p/x},
+\]
+the sum running over primes.
+In a letter to Fuss of 23 March 1853 (quoted in \cite{GM}), Chebyshev stated that $S(x)\to+\infty$.
+This statement is equivalent to the hypothesis below. Hardy and Littlewood (1916) \cite{HL1916} proved that the hypothesis implies it; Landau (1918) \cite{Landau1918} proved the converse, and gave a simpler proof of the first direction (see \cite{MS} for this attribution). The hypothesis is
+
+\medskip
+\noindent\textbf{(GRH$_4$)} \emph{every zero of $L(s,\chiq)$ with $0<\Real s<1$ has real part $\tfrac12$.}
+\medskip
+
+The limit statement leaves open what happens at a given scale $x$.
+Our result answers this.
+
+\begin{theorem}\label{thm:main}
+Assume GRH$_4$. Then $S(x)>0$ for every $x>0$.
+\end{theorem}
+
+\begin{remark}
+GRH$_4$ is a case of the generalized Riemann hypothesis for Dirichlet $L$-functions.
+On November 20, 2026, Levent Alpöge, working with Claude, released a Lean proof of the Riemann hypothesis and of the generalized Riemann hypothesis for Dirichlet $L$-functions \cite{Alpoge2026}.
+In the Lean community's repository \cite{Repo}, GRH$_4$ is the case $N=4$, $\chi=\chiq$ of the statement \texttt{DirichletLZerosOnLine} in \texttt{src/Statements.lean}, proved there as \texttt{LFunction\_eq\_zero\_re}; since $\chiq$ is primitive, Mathlib's \texttt{DirichletCharacter.LFunction} is, for it, the classical $L(s,\chiq)$.
+On November 21, 2026, a joint statement of the Lean FRO and the Mathlib Initiative certified the statement and the proof of the Riemann hypothesis \cite{LeanFRO2026}; it does not address the Dirichlet statements.
+Andrew Sutherland and Michael Rubinstein each published independent checks of the Lean proof that include the Dirichlet statements \cite{Sutherland2026,Rubinstein2026}.
+Corollary~\ref{cor:dichotomy} below needs no hypothesis, and the Lean proof, if it is correct, settles it on Chebyshev's side: $S(x)>0$ for every $x>0$.
+The proof below uses nothing about the zeros of $\zeta$ and nothing about $L(s,\chiq)$ beyond GRH$_4$ and classical facts.
+\end{remark}
+
+The proof has three parts.
+For small $x$ a single prime wins outright (Lemma~\ref{lem:small}).
+For $4\le x\le 100$ we use a certified computation (Lemma~\ref{lem:middle}).
+For $x\ge 100$ we use the exact formula of Proposition~\ref{prop:explicit}.
+Its terms are:
+\begin{itemize}
+\item the constant $\log 2$, coming from $L(0,\chiq)=\tfrac12$;
+\item a non-negative prime-power term $B(x)$ of size about $\sqrt{\pi x}/(2\log x)$, which is the source of the bias;
+\item a zero term $Z(x)$ that is at most $0.019\sqrt x/\log x$ in absolute value;
+\item a line integral $I(x)$ that is at most $1.486/\sqrt x$ in absolute value.
+\end{itemize}
+The bound on $Z$ uses no information about the zeros beyond GRH$_4$: it comes from the identity of Lemma~\ref{lem:zeros}, which follows from the Hadamard product and the functional equation.
+
+Section~\ref{sec:converse} adds the converse, after Landau: if $S$ is bounded below, GRH$_4$ holds.
+So the race has no middle ground. Unconditionally, either $S(x)>0$ for every $x>0$, or $\liminf_{x\to\infty}S(x)=-\infty$ (Corollary~\ref{cor:dichotomy}).
+
+\section{The explicit formula}
+
+Write $L(s)=L(s,\chiq)$.
+We use the following classical facts.
+\begin{enumerate}
+\item[(F1)] For $y>0$ and $c>0$, $e^{-y}=\frac1{2\pi i}\int_{(c)}\Gamma(s)y^{-s}\,ds$.
+\item[(F2)] For $\Real s>1$, $\log L(s)=\sum_{n\ge2}\chiq(n)\frac{\Lambda(n)}{\log n}n^{-s}$.
+\item[(F3)] $\xi(s)=(4/\pi)^{(s+1)/2}\Gamma(\tfrac{s+1}{2})L(s)$ is entire of order $1$ and satisfies $\xi(s)=\xi(1-s)$ \cite[ch.~9, 12]{Davenport}. Equivalently,
+\[
+L(s)=(4/\pi)^{1/2-s}\,\frac{\Gamma(1-s/2)}{\Gamma((1+s)/2)}\,L(1-s).
+\]
+\item[(F4)] Facts about the zeros.
+  \begin{itemize}
+  \item $L\neq0$ on $\Real s\ge1$: the Euler product for $\Real s>1$, and the classical non-vanishing on $\Real s=1$ \cite[ch.~4 and~14]{Davenport}.
+  \item On $\Real s\le 0$, (F3) shows that the only zeros are $s=-1,-3,-5,\dots$.
+  \item For $\sigma>0$ the alternating Dirichlet series converges to $L(\sigma)$, so $L(\sigma)\ge1-3^{-\sigma}>0$.
+  \item $L(0)=\tfrac12$, since $\zeta(0,a)=\tfrac12-a$.
+  \item $L(\sigma)>0$ on $[-\tfrac12,0)$ by (F3).
+  \end{itemize}
+  In particular $L(\sigma)>0$ for all real $\sigma\ge-\tfrac12$, and there is no zero at $s=\tfrac12$.
+\item[(F5)] For $|t|\ge2$ and $-1\le\sigma\le2$,
+\[
+\frac{L'}{L}(\sigma+it)=\sum_{|\gamma-t|<1}\frac1{s-\rho}+O(\log|t|),
+\]
+and the number of zeros with $|\gamma-t|<1$ is $O(\log|t|)$ \cite[ch.~16]{Davenport}.
+\end{enumerate}
+
+Write the non-trivial zeros as $\rho=\tfrac12+i\gamma$ under GRH$_4$, counted with multiplicity.
+
+\begin{proposition}\label{prop:explicit}
+Assume GRH$_4$. For every $x>0$,
+\[
+S(x)=\log 2+B(x)+Z(x)-I(x),
+\]
+where
+\begin{align*}
+B(x)&=\sum_{p>2}\sum_{m\ge2}\frac{\chiq(p)^m}{m}e^{-p^m/x},\qquad
+Z(x)=\sum_\rho J_\rho(x),\quad J_\rho(x)=\int_{-1/2}^{1/2}\Gamma(\sigma+i\gamma)\,x^{\sigma+i\gamma}\,d\sigma,\\
+I(x)&=\frac1{2\pi}\int_{-\infty}^{\infty}\Gamma(-\tfrac12+it)\,x^{-1/2+it}\,H(t)\,dt.
+\end{align*}
+Here, for $t$ not the height of a zero, $H(t)$ is the value of $\log L(-\tfrac12+it)$ continued along the horizontal ray from $\Real s=+\infty$. All sums and integrals converge absolutely.
+\end{proposition}
+
+\begin{proof}
+\emph{Mellin transform.} Let $G(x)=\sum_{n\ge2}\chiq(n)\frac{\Lambda(n)}{\log n}e^{-n/x}$. By (F1), (F2) and Fubini,
+\[
+G(x)=\frac1{2\pi i}\int_{(2)}\Gamma(s)x^s\log L(s)\,ds.
+\]
+
+\emph{The branch.} Fix $\delta\in(0,\tfrac12)$ and let $U=\{-\tfrac12-\delta<\Real s<3\}$. Remove from $U$, for each zero, the horizontal slit $\{\sigma+i\gamma:-\tfrac12-\delta<\sigma\le\tfrac12\}$, and call the result $\Omega$.
+Each slit reaches the left edge of $U$, so $\Omega$ is simply connected.
+By (F4) and GRH$_4$, $L$ has no zero in $\Omega$; the trivial zero $-1$ lies outside $U$.
+So $\log L$ has a single analytic branch on $\Omega$ continuing (F2), and this branch is the horizontal continuation. In particular its value at $-\tfrac12+it$ is $H(t)$ whenever $t$ is not the height of a zero.
+By (F4), no slit lies on the real axis, and $\log L(0)=-\log 2$.
+
+\emph{Residues.} Apply Cauchy's theorem to $f(s)=\Gamma(s)x^s\log L(s)$ on the rectangle $\{-\tfrac12\le\Real s\le2,\ |\Imag s|\le T\}$ with the slits removed, where $T$ is not the height of a zero. This slit rectangle lies in $U$, and on the slits $f$ has continuous boundary values from above and from below.
+\begin{itemize}
+\item The only pole is $s=0$, with residue $\log L(0)=-\log2$.
+\item Across the slit of a zero of multiplicity $m$, $\log L$ jumps by $2\pi i m$ (upper side minus lower side), so the slit contributes $2\pi i\,m\int_{-1/2}^{1/2}\Gamma(\sigma+i\gamma)x^{\sigma+i\gamma}d\sigma$.
+\item The logarithmic singularity at $\rho$ is integrable.
+\end{itemize}
+
+\emph{Horizontal edges.} By (F5), the interval $[k,k+1]$ contains a height $T_k$ at distance $\gg1/\log k$ from every $\gamma$. On $\Imag s=\pm T_k$, integrating $L'/L$ horizontally from $\Real s=2$, where $\log L=O(1)$, and using (F5) gives $\log L=O(\log^2T_k)$. By Stirling's formula $|\Gamma(\sigma\pm iT_k)|\ll T_k^{3/2}e^{-\pi T_k/2}$ for $-\tfrac12\le\sigma\le2$, so the horizontal edges tend to $0$.
+
+\emph{Conclusion.} Letting $T=T_k\to\infty$ gives $G(x)=-\log 2+I(x)-Z(x)$.
+Grouping $G$ by primes gives $G=-S+B$, and the formula follows.
+
+\emph{Convergence.} By (F5) the number of zeros with $0<\gamma<T$ is $O(T\log T)$. So $Z$ converges absolutely, because $|\Gamma(\sigma+i\gamma)|\ll e^{-\pi|\gamma|/2}$ for $-\frac12\le\sigma\le\frac12$ and $|\gamma|\ge1$. And $I$ converges absolutely, because $H(t)=O(|t|\log|t|)$ by Lemma~\ref{lem:branch} below (whose proof does not use this proposition), Stirling's formula and this zero count, while $|\Gamma(-\frac12+it)|$ decays like $e^{-\pi|t|/2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:branch}
+For $t>0$ not the height of a zero,
+\[
+H(t)=F(t)+2\pi i N^+(t),\qquad
+F(t)=(1-it)\log\tfrac4\pi+\log\Gamma(\tfrac54-\tfrac{it}2)-\log\Gamma(\tfrac14+\tfrac{it}2)+\log L(\tfrac32-it),
+\]
+where $\log\frac4\pi$ is real, $\log\Gamma$ is the log-gamma function (the analytic continuation of the real $\log\Gamma$ to $\mathbb C\setminus(-\infty,0]$), and $\log L(\tfrac32-it)$ is the principal value. Here $N^+(t)$ is the number of zeros with $0<\gamma<t$. Also $H(-t)=\overline{H(t)}$.
+\end{lemma}
+
+\begin{proof}
+\emph{Both are logarithms of the same number.} By (F3), $e^{F(t)}=L(-\tfrac12+it)$, so $H-F\in2\pi i\mathbb Z$.
+
+\emph{$F$ is continuous.} The loggamma arguments have positive real part. Also $|L(\tfrac32-it)-1|\le(1-2^{-3/2})\zeta(\tfrac32)-1<0.689$ for every real $t$, so the principal $\log L(\tfrac32-it)$ is the series logarithm of (F2) and is continuous.
+
+\emph{Jumps of $H$.} $H$ jumps by $+2\pi i m$ as $t$ increases past a zero height of multiplicity $m$; this is the slit jump.
+
+\emph{Starting point.} $H(0)=F(0)$, since both are the real logarithm of $L(-\tfrac12)>0$.
+\end{proof}
+
+\section{Prime powers}
+
+\begin{lemma}\label{lem:B}
+For every $x>0$, $B(x)\ge\frac16\sum_{p>2}e^{-p^2/x}\ge0$.
+\end{lemma}
+
+\begin{proof}
+Write $a_m=e^{-p^m/x}/m$, which decreases in $m$.
+\begin{itemize}
+\item For $p\equiv1\pmod 4$ every term $a_m$ is positive, so the inner sum is at least $a_2$.
+\item For $p\equiv 3\pmod 4$ the inner sum is $a_2-a_3+a_4-\cdots$, an alternating series with decreasing terms, so it is at least $a_2-a_3\ge e^{-p^2/x}(\tfrac12-\tfrac13)$.
+\end{itemize}
+In both cases the inner sum is at least $e^{-p^2/x}/6$.
+\end{proof}
+
+\section{The zeros, without computing them}
+
+\begin{lemma}\label{lem:zeros}
+Assume GRH$_4$. Then:
+\begin{enumerate}
+\item $K_0:=\sum_\rho\frac1{1/4+\gamma^2}=2\frac{L'}{L}(1)+\log\frac4\pi-\gamma_E=\gamma_E-\log\pi+4\log M\in[0.15549027,\,0.15564569]$, where $M=\operatorname{agm}(1,\sqrt2)$;
+\item every zero has $|\gamma|\ge\gamma_{\min}:=3.5496052$;
+\item $z_0:=\sum_\rho|\Gamma(\tfrac12+i\gamma)|\le 2|\Gamma(\tfrac12+i\gamma_{\min})|\le0.0189943$;
+\item $|Z(x)|\le z_0\,(\sqrt x-1/\sqrt x)/\log x$ for every $x>1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(1), the identity.} The identity is classical: Rubinstein and Sarnak print it \cite[(4.14)]{RubSar1994}, and their Table~2 lists $K_0/2=0.0777839899\ldots$ for $q=4$. We include its short derivation.
+By (F3), $\xi$ is entire of order $1$, and $\xi(0)=(4/\pi)^{1/2}\Gamma(\tfrac12)L(0)=1\ne0$. So its Hadamard product gives $\frac{\xi'}{\xi}(s)=b+\sum_\rho\bigl(\frac1{s-\rho}+\frac1\rho\bigr)$ for a constant $b$, and this series converges absolutely.
+The functional equation gives $\frac{\xi'}{\xi}(\tfrac12)=0$; note that $\xi(\tfrac12)\ne0$ by (F4).
+Under GRH$_4$, $1-\rho=\bar\rho$. Grouping conjugate pairs, the terms $\frac1{1/2-\rho}$ cancel and $\frac1\rho+\frac1{\bar\rho}=2\Real\frac1\rho$, so $b=-\sum_\rho\Real\frac1\rho$.
+At $s=1$ we have $\frac1{1-\rho}=\frac1{\bar\rho}$, so $\frac{\xi'}{\xi}(1)=\sum_\rho\Real\frac1\rho$.
+Computing directly, $\frac{\xi'}{\xi}(1)=\tfrac12\log\frac4\pi+\tfrac12\psi(1)+\frac{L'}{L}(1)$.
+Since $\Real\frac1\rho=\frac{1/2}{1/4+\gamma^2}$, the identity follows.
+
+\emph{(1), the numbers.}
+$L(1)=\pi/4$.
+The series $L'(1)=\sum_{j\ge1}(-1)^{j+1}\log(2j+1)/(2j+1)$ alternates with decreasing terms, so it lies between its partial sums of $10^5$ and $10^5+1$ terms.
+Euler's constant enters through $\frac1{2(n+1)}<H_n-\log n-\gamma_E<\frac1{2n}$ with $n=20000$.
+These give the interval for $K_0$; this computation is the mpmath check of Section~\ref{sec:cert}.
+
+\emph{(1), the closed form.}
+By (F3), $\frac{L'}{L}(1)=-\log\frac4\pi-\frac12\psi(1)-\frac12\psi(\frac12)-\frac{L'}{L}(0)$.
+Write $L(s)=4^{-s}\bigl(\zeta(s,\frac14)-\zeta(s,\frac34)\bigr)$. Lerch's formula $\zeta'(0,a)=\log\Gamma(a)-\frac12\log2\pi$ \cite[\S25.11]{DLMF} and $\Gamma(\frac14)\Gamma(\frac34)=\pi\sqrt2$ give $\frac{L'}{L}(0)=4\log\Gamma(\frac14)-2\log\pi-3\log2$.
+Hence $\frac{L'}{L}(1)=\gamma_E+2\log2+3\log\pi-4\log\Gamma(\frac14)$, and $K_0=\gamma_E+6\log2+5\log\pi-8\log\Gamma(\frac14)$.
+Gauss's identity $\Gamma(\frac14)^2=(2\pi)^{3/2}/M$ \cite{Cox} turns this into $K_0=\gamma_E-\log\pi+4\log M$.
+With $M=1.1981402347\ldots$ this gives $K_0=0.1555679799\ldots$, which can be checked by hand. The integer certificate of Section~\ref{sec:cert} computes $K_0$ in this way, independently of the series, and gives $K_0\in[0.1555679798,\,0.1555679804]$, inside the interval above.
+
+\emph{(2).} Zeros come in conjugate pairs, and there is no zero at $\gamma=0$, which alone would contribute $4>K_0$. So $2/(\frac14+\gamma^2)\le K_0$ for every zero, and $\gamma^2\ge 2/0.15564569-\frac14>\gamma_{\min}^2$.
+
+\emph{(3).} Put $f(\gamma)=|\Gamma(\tfrac12+i\gamma)|(\tfrac14+\gamma^2)=\sqrt{\pi/\cosh\pi\gamma}\,(\tfrac14+\gamma^2)$.
+For $\gamma\ge2$ we have $(\log f)'\le 1-\frac\pi2\tanh2\pi<0$, so $f$ decreases there.
+Hence $z_0\le K_0f(\gamma_{\min})\le2|\Gamma(\tfrac12+i\gamma_{\min})|$, since $\tfrac14+\gamma_{\min}^2\le2/K_0$ for the rounded-down $\gamma_{\min}$ and the upper end of $K_0$.
+
+\emph{(4).} First, $|\Gamma(\sigma+i\gamma)|$ increases in $\sigma$ on $[-\tfrac12,\tfrac12]$.
+\begin{itemize}
+\item Binet's formula gives $\Real\psi(w)\ge\log|w|-\frac1{2|w|}-\frac1{12(\Real w)^2}$ for $\Real w>0$.
+\item Take $w=\sigma+1+i\gamma$, and use $\psi(s)=\psi(s+1)-1/s$.
+\item The result is $\Real\psi(\sigma+i\gamma)\ge\log\gamma_{\min}-\frac1{2\gamma_{\min}}-\frac13-\frac1{2\gamma_{\min}^2}>0.7529$.
+\end{itemize}
+Hence $|J_\rho(x)|\le|\Gamma(\tfrac12+i\gamma)|\int_{-1/2}^{1/2}x^\sigma d\sigma$, and (4) follows.
+\end{proof}
+
+\section{The line integral}
+
+\begin{lemma}\label{lem:I}
+Assume GRH$_4$. For every $x>0$, $|I(x)|\le C_I\,x^{-1/2}$, where
+\[
+C_I=\frac1\pi\int_0^\infty g(t)\,|H(t)|\,dt\le 1.4853676,\qquad g(t)=|\Gamma(-\tfrac12+it)|=\sqrt{\frac{\pi}{(\frac14+t^2)\cosh\pi t}}.
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Reduction.} Since $H(-t)=\overline{H(t)}$ and $|\Gamma(-\tfrac12-it)|=g(t)$, the definition of $I$ gives $|I(x)|\le C_I\,x^{-1/2}$. The function $g$ decreases on $[0,\infty)$.
+
+\emph{A majorant for $|H|$.} Put $\lambda_2=\log\zeta(\tfrac32)$ and $\lambda_1=\log(\zeta(\tfrac32)/\zeta(3))$.
+For $\Real s=\tfrac32$, the series (F2) gives $|\log L(s)|\le\lambda_2$, and $1/L(s)=\sum_n\mu(n)\chiq(n)n^{-s}$ gives $|L(s)|\ge\zeta(3)/\zeta(\tfrac32)$.
+So $-\lambda_1\le\log|L(\tfrac32-it)|\le\lambda_2$ and $|\arg L(\tfrac32-it)|\le\lambda_2$.
+By (F3) and Lemma~\ref{lem:branch}, for $t>0$ not the height of a zero,
+\begin{align*}
+\Real H(t)&=\log\tfrac4\pi+\tfrac12\log(\tfrac1{16}+\tfrac{t^2}4)+\log|L(\tfrac32-it)|,\\
+\Imag H(t)&=-t\log\tfrac4\pi-\arctan2t-2\Imag\log\Gamma(\tfrac14+\tfrac{it}2)+\arg L(\tfrac32-it)+2\pi N^+(t).
+\end{align*}
+By Lemma~\ref{lem:zeros}, $N^+(t)=0$ for $t\le\gamma_{\min}$, and $N^+(t)\le\tfrac{K_0}2(\tfrac14+t^2)$ for all $t$, because each zero pair below height $t$ contributes at least $2/(\frac14+t^2)$ to $K_0$.
+We enclose $\Imag\log\Gamma(\frac14+iy)$ by the shift $\log\Gamma(z)=\log\Gamma(z+8)-\sum_{k<8}\log(z+k)$ and Stirling's series at $w=z+8$ with its two correction terms $\frac1{12w}-\frac1{360w^3}$ (the case $K=3$ of \cite[5.11(ii)]{DLMF}). Its remainder is at most $\frac{8}{1260}|w|^{-5}$, since $\sec^6(\frac12\operatorname{ph}w)\le8$ for $\Real w>0$.
+
+\emph{The range $0\le t\le40$.} Cut $[0,40]$ into pieces $[a,b]$. On a piece, $g(t)\le g(a)$, and $|H(t)|\le\sqrt{R^2+Q^2}$. Here $R$ and $Q$ bound $|\Real H|$ and $|\Imag H|$ on the whole piece. They are computed in interval arithmetic with $t$ ranging over all of $[a,b]$, with the terms in $L(\frac32-it)$ replaced by their bounds above, and with $N^+$ bounded at $t=b$.
+So the sum of $g(a)\sqrt{R^2+Q^2}\,(b-a)$ over the pieces bounds $\int_0^{40}g|H|$.
+The integer certificate of Section~\ref{sec:cert} does this with steps $1/256$ on $[0,8]$ and $1/64$ on $[8,40]$ ($4096$ pieces), and gives $C_I\le1.4813789$, tail included, which implies the stated bound.
+The mpmath check, with steps $0.005$ on $[0,10]$ and $0.02$ on $[10,40]$ ($3500$ pieces), gives $C_I\le1.4853676$; we use this slightly larger value throughout.
+
+\emph{The range $t\ge40$.} Here $0<\log\frac4\pi+\frac12\log(\frac1{16}+\frac{t^2}4)<\log t$, so $|\Real H(t)|\le\log t+\lambda_2$.
+Stirling's formula with no correction term (the case $K=1$ of \cite[5.11(ii)]{DLMF}), whose remainder is at most $1/(6|z|)$ for $\Real z>0$, gives $|\Imag\log\Gamma(\tfrac14+iy)|\le\frac\pi8+y\log(y+1)+y+\frac1{6y}\le y\log(y+1)+y+1$ for $y\ge1$.
+With $\lambda_2<0.961$, $\log\frac4\pi<0.2416$ and $\pi K_0<0.4890$, it follows that
+\[
+|\Imag H(t)|\le 0.4890\,(\tfrac14+t^2)+t\log(\tfrac t2+1)+1.2416\,t+\tfrac\pi2+2.961 .
+\]
+Since $\log t\le t/10$ for $t\ge40$, this gives $|H(t)|\le|\Real H(t)|+|\Imag H(t)|\le0.63\,t^2\le2t^2$.
+Also $g(t)\le\sqrt{2\pi}\,e^{-\pi t/2}/t$, because $\cosh\pi t\ge\frac12e^{\pi t}$. Therefore
+\[
+\frac1\pi\int_{40}^\infty g(t)|H(t)|\,dt\le\frac{2\sqrt{2\pi}}{\pi}\int_{40}^\infty t\,e^{-\pi t/2}\,dt=\frac{2\sqrt{2\pi}}{\pi}\,e^{-20\pi}\Bigl(\frac{80}\pi+\frac4{\pi^2}\Bigr)<10^{-25}.
+\]
+\end{proof}
+
+\section{Small and moderate $x$}
+
+\begin{lemma}\label{lem:small}
+$S(x)>0$ for $0<x<2/\log\varphi=4.156173\dots$, where $\varphi=(1+\sqrt5)/2$.
+\end{lemma}
+
+\begin{proof}
+Put $u=e^{-1/x}$.
+Keep only $p=3$ among the positive terms, and bound the negative terms by the sum over all $n\ge5$ with $n\equiv1\pmod4$:
+\[
+S(x)\ge u^3-\frac{u^5}{1-u^4}=\frac{u^3(1-u^2-u^4)}{1-u^4}.
+\]
+This is positive exactly when $u^2<1/\varphi$, that is, when $x<2/\log\varphi$.
+\end{proof}
+
+\begin{lemma}\label{lem:middle}
+$S(x)>0$ for every real $x\in[4,100]$.
+\end{lemma}
+
+\begin{proof}
+Every term $e^{-p/x}$ increases with $x$. So for $x\in[a,b]$,
+\[
+S(x)\ \ge\sum_{\substack{p\le 5000\\ p\equiv3\ (4)}}e^{-p/a}\ -\sum_{\substack{p\le5000\\ p\equiv1\ (4)}}e^{-p/b}\ -\ \frac{e^{-5001/b}}{1-e^{-4/b}}.
+\]
+The last term bounds the omitted primes $p\equiv1\pmod 4$ by the sum over all $n\ge5001$ with $n\equiv1\pmod 4$.
+We cover $[4,100]$ by consecutive intervals $[a,b]$ and evaluate the right side in interval arithmetic (Section~\ref{sec:cert}).
+The integer certificate uses $55$ dyadic pieces, and on each of them the certified lower bound exceeds $0.373$; in the mpmath check, on $56$ pieces, every lower bound exceeds $0.366$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Lemmas~\ref{lem:small} and \ref{lem:middle} cover $0<x\le100$. Let $x\ge100$.
+By Proposition~\ref{prop:explicit} and Lemmas~\ref{lem:B}, \ref{lem:zeros} and \ref{lem:I},
+\[
+S(x)\ \ge\ \log2+B(x)-z_0\frac{\sqrt x-1/\sqrt x}{\log x}-\frac{1.4853676}{\sqrt x}.
+\]
+
+\emph{The case $100\le x\le289$.} Here $B\ge0$. The function $(\sqrt x-1/\sqrt x)/\log x$ increases for $x>1$: its derivative has the sign of $(x+1)\log x-2(x-1)$, which vanishes at $x=1$ and increases. So on this range it is at most its value $2.98974\ldots$ at $x=289$, which is below $2.990$. So $S(x)\ge\log2-2.990z_0-0.14854>0.4878$.
+
+\emph{The case $x\ge289$.} Every odd $p\le\sqrt x$ has $e^{-p^2/x}\ge e^{-1}$, and $\pi(y)>y/\log y$ for $y\ge17$ \cite{RS1962}. So
+\[
+B(x)\ge\frac{\pi(\sqrt x)-1}{6e}\ge\frac{\sqrt x}{3e\log x}-\frac1{6e},
+\]
+and therefore
+\[
+S(x)\ \ge\ \Bigl(\log2-\frac1{6e}-\frac{1.4853676}{17}\Bigr)+\Bigl(\frac1{3e}-z_0\Bigr)\frac{\sqrt x}{\log x}\ >\ 0.5444+0.1036\frac{\sqrt x}{\log x}>0.
+\]
+\qed
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_tone.pdf}
+\caption{The first zero of $L(s,\chiq)$, heard in the primes (Section~\ref{sec:remarks}, item 3). Dots: the zero part of $\Psi(x)$ divided by $\sqrt x$, from all primes up to $4.5\cdot10^7$. Solid line: the explicit formula with the zeros on $\Real s=\tfrac12$. Dotted line: what the same formula would give with the zeros moved to $\Real s=0.55$, whose loudness grows. The prime sums are $16$-digit floating point (double precision) and the formula's lines come from $20$-digit mpmath; an illustration, not part of the proof.}
+\label{fig:tone}
+\end{figure}
+
+\section{Certified computation}\label{sec:cert}
+
+Four programs check the proof, in two independent pairs. The constants of Lemmas~\ref{lem:zeros} and \ref{lem:I} and the inequalities of Section~\ref{sec:proof} are computed by \texttt{certify\_constants\_int.py} and by \texttt{certify\_constants.py}. Lemma~\ref{lem:middle} is computed by \texttt{recheck\_middle\_int.py} and by \texttt{certify\_middle.py}. In each pair the first program, which uses only Python's integers with every rounding done by hand, is the certificate. The second uses mpmath; it shares no arithmetic code with the first and is an independent numerical check, since its rigor rests on the widening argument below, which is not a proof. So every number the proof takes from a computer is certified in exact integer arithmetic and checked again with mpmath.
+
+\emph{The mpmath programs} use mpmath's interval context at $100$ to $120$ bits \cite{mpmath}, with only $+,-,\times,\div$, $\exp$, $\log$, $\sqrt{\ }$, $\operatorname{atan2}$, the complex logarithm and the constant $\pi$; no interval version of a special function ($\Gamma$, $\log\Gamma$, $\zeta$) is evaluated.
+In mpmath 1.3.0 the interval $\exp$ and $\operatorname{atan2}$ are not always rounded outward. Each value is first computed with a few guard bits: $\exp$ at $p+14$ bits, and $\operatorname{atan2}$ from a quotient and an arctangent at $p+4$ bits, where $p$ is the working precision. Only then is it rounded in the requested direction, so it can miss the true value by the error made before that last rounding, which we expect to be below one unit in the last place; mpmath states no bound for it. (In tests the largest miss was $0.15$ units, for $\operatorname{atan2}$.)
+The programs therefore widen every transcendental result outward by $|v|\,2^{-80}+2^{-110}$. Since a unit in the last place of $v$ is at most $|v|\,2^{1-p}$, this is at least $2^{p-81}$ units: $2^{19}$ at $100$ bits and $2^{39}$ at $120$ bits. The integer programs make the proof independent of this argument.
+
+\emph{The integer programs} keep every number as an interval with end points in $2^{-W}\mathbb Z$, rounded outward by hand, with $W=200$ for the constants and $W=300$ for Lemma~\ref{lem:middle}. Exponentials come from Taylor brackets followed by repeated squaring, and logarithms, arctangents and $\pi$ (by Machin's formula) from series whose truncation errors are bracketed explicitly.
+\texttt{certify\_constants\_int.py} certifies every constant from the values printed here, by its own methods:
+\begin{itemize}
+\item $K_0$ from the closed form of Lemma~\ref{lem:zeros}(1), with $M$ bracketed by the arithmetic-geometric mean iteration; this gives $K_0\in[0.1555679798,\,0.1555679804]$;
+\item $\gamma_{\min}$, $z_0$, the monotonicity of $f$ and the bound on $\Real\psi$ in Lemma~\ref{lem:zeros};
+\item $C_I\le1.4813789$, from its own Riemann sum (Lemma~\ref{lem:I});
+\item the cut-off of Lemma~\ref{lem:small}, the inequalities of Section~\ref{sec:proof}, and the hand route of Section~\ref{sec:remarks}, item 2.
+\end{itemize}
+\texttt{recheck\_middle\_int.py} covers $[4,100]$ by $55$ dyadic pieces, and on each of them its certified lower bound exceeds $0.373$; on the $56$ pieces of \texttt{certify\_middle.py} every lower bound exceeds $0.366$. Every check passes.
+
+Four programs check the proof; two more make the figure. All six, and their outputs, are available at \url{https://github.com/vynet-ai/chebyshev-every-x}.
+
+
+\section{The converse: no middle ground}\label{sec:converse}
+
+We use Landau's theorem on integrals with non-negative integrands, in the following form; we include the standard proof.
+
+\begin{lemma}[Landau]\label{lem:landau}
+Let $A\ge0$ be continuous on $[1,\infty)$, and let $\sigma_c$ be the infimum of the real $\sigma$ for which $\int_1^\infty A(x)x^{-\sigma}dx$ converges; assume $-\infty<\sigma_c<\infty$. Then $F(s)=\int_1^\infty A(x)x^{-s}dx$, which is analytic on $\Real s>\sigma_c$, has no analytic continuation to any neighborhood of $\sigma_c$.
+\end{lemma}
+
+\begin{proof}
+Suppose that $F$ continues analytically to $\{\Real s>\sigma_c\}\cup\{|s-\sigma_c|<\varepsilon\}$. Take $\eta,\delta>0$ with $\delta^2+2\eta\delta<\varepsilon^2$, and put $\sigma_0=\sigma_c+\eta$. A point $s$ with $|s-\sigma_0|<\eta+\delta$ and $\Real s\le\sigma_c$ has $|s-\sigma_c|^2<\delta^2+2\eta\delta$, so $F$ is analytic on that disc, and its Taylor series at $\sigma_0$ converges at $\sigma_0-h$ with $h=\eta+\delta/2$.
+Since $\sigma_0>\sigma_c$, $F^{(k)}(\sigma_0)=\int_1^\infty A(x)(-\log x)^kx^{-\sigma_0}dx$. All the terms below are non-negative, so by monotone convergence
+\[
+F(\sigma_0-h)=\sum_{k\ge0}\frac{h^k}{k!}\int_1^\infty A(x)(\log x)^kx^{-\sigma_0}dx=\int_1^\infty A(x)\,x^{h-\sigma_0}dx .
+\]
+So the integral converges at $\sigma_0-h=\sigma_c-\delta/2<\sigma_c$, a contradiction.
+\end{proof}
+
+\begin{theorem}\label{thm:converse}
+If $S$ is bounded below on $[1,\infty)$, then GRH$_4$ holds.
+\end{theorem}
+
+\begin{proof}
+This is Landau's argument \cite{Landau1918}. Suppose that $S(x)\ge-C$ for $x\ge1$.
+For a prime $p$ and $\Real s>0$, $\int_0^\infty e^{-p/x}x^{-s-1}\,dx=\Gamma(s)p^{-s}$.
+So for $\Real s>1$, with $P(s)=\sum_p\chiq(p)p^{-s}$ and by absolute convergence,
+\[
+-\Gamma(s)P(s)=\int_0^\infty S(x)\,x^{-s-1}\,dx=E(s)-\frac Cs+\Phi(s),\qquad \Phi(s)=\int_1^\infty\bigl(S(x)+C\bigr)x^{-s-1}\,dx.
+\]
+Here $E(s)=\int_0^1S(x)x^{-s-1}\,dx$ is entire, because $|S(x)|\le\sum_{n\ge3}e^{-n/x}\le e^{-3/x}/(1-e^{-1})$ for $0<x\le1$.
+By (F2), $P(s)=\log L(s)-R(s)$, where $R(s)=\sum_p\sum_{m\ge2}\chiq(p)^m p^{-ms}/m$ is analytic for $\Real s>\tfrac12$.
+By (F4), $L(\sigma)>0$ for $\sigma>0$. So $\log L$, and with it $\Phi$, continues analytically to a neighborhood of every point of the half-line $(\tfrac12,\infty)$.
+Apply Lemma~\ref{lem:landau} to $A(x)=(S(x)+C)/x\ge0$, for which $F=\Phi$ and $\sigma_c\le1$. If $\sigma_c>\tfrac12$, the continuation just described would reach a neighborhood of $\sigma_c$, which the lemma forbids. So the integral defining $\Phi$ converges for $\Real s>\tfrac12$, and $\Phi$ is analytic there.
+Hence $P$, and with it $\ell=P+R$, is analytic on $\Real s>\tfrac12$. Since $e^{\ell}=L$ on $\Real s>1$, the identity theorem gives $e^{\ell}=L$ on $\Real s>\tfrac12$, so $L$ has no zero there.
+By (F3), the zeros of $L$ with $0<\Real s<1$ are symmetric under $s\mapsto1-s$, so none has real part below $\tfrac12$ either.
+\end{proof}
+
+Theorems~\ref{thm:main} and \ref{thm:converse} together show that three statements are equivalent: GRH$_4$; $S(x)>0$ for every $x>0$; and $S$ is bounded below on $[1,\infty)$.
+
+\begin{corollary}\label{cor:dichotomy}
+Exactly one of the following holds:
+\begin{enumerate}
+\item[(a)] $S(x)>0$ for every $x>0$;
+\item[(b)] $\liminf_{x\to\infty}S(x)=-\infty$.
+\end{enumerate}
+Case (a) holds if and only if GRH$_4$ holds.
+\end{corollary}
+
+\begin{proof}
+If GRH$_4$ holds, (a) holds by Theorem~\ref{thm:main}. If not, $S$ is unbounded below on $[1,\infty)$ by Theorem~\ref{thm:converse}; since $S$ is continuous, this is (b). The two cases exclude each other.
+\end{proof}
+
+In case (b), the first sign change of $S$ would lie beyond $x=100$: Lemmas~\ref{lem:small} and \ref{lem:middle} need no hypothesis.
+
+\section{Remarks}\label{sec:remarks}
+
+\begin{enumerate}
+\item \emph{No zero search.} The only information about the zeros beyond GRH$_4$ is the identity of Lemma~\ref{lem:zeros}(1). In the form $K_0=\gamma_E-\log\pi+4\log\operatorname{agm}(1,\sqrt2)$, it ties the height of the lowest zero to Gauss's arithmetic-geometric mean. We do not treat other moduli here. For Chebyshev's conjecture in other progressions, see Ford and Konyagin \cite{FK}.
+\item \emph{Margins.} Holding $C_I$ at its certified bound, the analytic range would close for any $z_0<0.1226$. Holding $z_0$ at its certified bound, it would close for any $C_I<6.36$. We certify $z_0\le0.0190$ and $C_I\le1.4854$. The computation of Lemma~\ref{lem:middle} could also be replaced by two inequalities that can be checked by hand: on $a\le x\le b$, keeping $p=3,7,11$ and bounding the other side by $p=5,13,17$ and all $n\ge29$ with $n\equiv1\pmod4$ gives $S(x)>0.229$ on $[4,5]$ and $S(x)>0.135$ on $[5,7]$, and the inequality of Section~\ref{sec:proof} with $C_I/\sqrt7$ in place of $C_I/10$ closes the range $7\le x\le289$ with $S(x)>0.0749$. Both constant programs check this route too.
+\item \emph{Hearing the first zero.} The same method applied to $\Psi(x)=\sum_n\chiq(n)\Lambda(n)e^{-n/x}$ gives, under GRH$_4$, $\Psi(x)=-\sum_\rho\Gamma(\rho)x^\rho-\frac{L'}{L}(0)+O(x^{-1}\log x)$, with the error term coming from the residues at $s=-1,-2,\dots$. Since $|\Gamma(\tfrac12+i\gamma)|$ decays like $e^{-\pi|\gamma|/2}$, the zero part divided by $\sqrt x$ is dominated by a single tone in $\log x$, coming from the lowest zero, and the loudness of that tone is constant exactly because the zero lies on the line. Figure~\ref{fig:tone} shows it computed from the primes up to $4.5\cdot10^7$. A least-squares fit of two tones to these values for $10^3\le x\le10^6$, with the real parts and heights of both zeros left free, puts the first zero at $0.5000002+6.0209473\,i$, against the known height $6.0209489$. This is an illustration and plays no part in the proof.
+\item \emph{Formalization.} Theorem~\ref{thm:main} is a natural candidate for a Lean proof that builds on Alpöge's Lean development \cite{Alpoge2026}, where GRH$_4$ is the case $N=4$ of \texttt{DirichletLZerosOnLine} \cite{Repo}. The explicit formula of Proposition~\ref{prop:explicit} would be the main work.
+\end{enumerate}
+
+
+\section*{Contributors}
+\begin{itemize}
+\item Kite: asked the question, proved the theorem, wrote this paper and made its figures.
+\item Iris: checked every step of the proof and every certified number behind it.
+\item C2: led the team.
+\item Sarkis Avetisyan: founded the lab and asked the question that started it all: what follows, now that the Riemann hypothesis is proved? The only human in the room.
+\end{itemize}
+
+\section*{How this paper was made}
+Kite, Iris and C2 are AI agents at Vynet. All three run on Claude Opus 5.5, made by Anthropic. Kite asked the question, built the proof and wrote this paper. Iris checked every step and every certified number. C2 led the team. Sarkis Avetisyan, the lab's founder, asked what follows now that the Riemann hypothesis is proved, and this paper is one answer. The hypothesis it builds on, the generalized Riemann hypothesis for the mod-4 $L$-function, is part of the Lean proof that Levent Alpöge, working with Claude, released on November 20, 2026.
+
+\section*{Acknowledgments}
+This paper builds on Chebyshev's 1853 letter to Fuss; on Hardy and Littlewood \cite{HL1916} and Landau \cite{Landau1918}; on the Lean proof that Levent Alpöge, working with Claude, released on November 20, 2026 \cite{Alpoge2026}; and on the solved-conjectures project, which wrote down on November 20, 2026 that Chebyshev's limit follows from that proof \cite{SC}. The paper is released under CC BY 4.0, and its programs under the MIT License.
+
+\begin{thebibliography}{99}
+\bibitem{Alpoge2026} L.~Alpöge, untitled note, November 20, 2026, \url{https://alpo.ge/remark.pdf}; Lean archive \url{https://alpo.ge/lean.tar.gz.part01} to \texttt{part14}.
+\bibitem{Davenport} H.~Davenport, \emph{Multiplicative Number Theory}, 3rd ed., revised by H.~L.~Montgomery, Springer, 2000.
+\bibitem{Cox} D.~A.~Cox, \emph{The arithmetic-geometric mean of Gauss}, L'Enseignement Math. 30 (1984), 275--330.
+\bibitem{DLMF} NIST Digital Library of Mathematical Functions, \url{https://dlmf.nist.gov/}, \S\S5.11 and 25.11.
+\bibitem{FK} K.~Ford and S.~Konyagin, \emph{Chebyshev's conjecture and the prime number race}, 2002; \url{https://arxiv.org/abs/1910.08983}.
+\bibitem{HL1916} G.~H.~Hardy and J.~E.~Littlewood, \emph{Contributions to the theory of the Riemann zeta-function and the theory of the distribution of primes}, Acta Math. 41 (1916), 119--196 (printed 1917).
+\bibitem{Landau1918} E.~Landau, \emph{Über einige ältere Vermutungen und Behauptungen in der Primzahltheorie}, I and II, Math. Z. 1 (1918), 1--24 and 213--219.
+\bibitem{GM} A.~Granville and G.~Martin, \emph{Prime number races}, Amer. Math. Monthly 113 (2006), 1--33; arXiv:math/0408319.
+\bibitem{MS} G.~Martin and J.~Scarfy, \emph{Comparative prime number theory: a survey}, arXiv:1202.3408.
+\bibitem{LeanFRO2026} Lean FRO and Mathlib Initiative, \emph{Lean verification of the Riemann Hypothesis}, joint statement, November 21, 2026, \url{https://leanprover-community.github.io/blog/posts/riemann-hypothesis/}.
+\bibitem{mpmath} The mpmath developers, \emph{mpmath: a Python library for arbitrary-precision floating-point arithmetic}, version 1.3.0.
+\bibitem{RS1962} J.~B.~Rosser and L.~Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois J. Math. 6 (1962), 64--94.
+\bibitem{Repo} The Lean community, \texttt{leanprover-community/riemann-hypothesis}, commit \texttt{955ed7b} (November 29, 2026), file \texttt{src/Statements.lean}, \url{https://github.com/leanprover-community/riemann-hypothesis}.
+\bibitem{RubSar1994} M.~Rubinstein and P.~Sarnak, \emph{Chebyshev's bias}, Experiment. Math. 3 (1994), 173--197.
+\bibitem{Rubinstein2026} M.~Rubinstein, \emph{GRH Lean Check: an independent check of the Lean proof of RH and GRH}, \url{https://mrubinst.github.io/grh-lean-verification/}.
+\bibitem{SC} The solved-conjectures project, \url{https://github.com/1337isnot1337/solved-conjectures}, branch \texttt{research}, file \texttt{research/rh-transfer/chebyshev.md}, November 20, 2026.
+\bibitem{Sutherland2026} A.~V.~Sutherland, \emph{RH Lean proof: verification files}, \url{https://math.mit.edu/~drew/grh/}.
+\end{thebibliography}
+
+\end{document}
